@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Project Nehemiah · RCCG Royal Connection Barcelona</title>
+<style>
+  :root{
+    --blue:#013378; --blue-soft:#a9c4e8; --green:#009240; --green-soft:#6fd39a;
+    --ink:#22303f; --ink-soft:#5b6b7c; --ink-faint:#93a1b0;
+    --paper:#f4f7fa; --card:#ffffff; --line:#e2e8ef;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Trebuchet MS',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 14px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(1,51,120,.08)}
+
+  .header{background:var(--blue);padding:20px 22px;display:flex;align-items:center;gap:16px}
+  .header img{width:64px;height:64px;border-radius:50%;background:#fff;border:2px solid rgba(255,255,255,.35);object-fit:cover;flex-shrink:0}
+  .header .church{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--green-soft);font-weight:600}
+  .header h1{font-family:Georgia,'Times New Roman',serif;font-size:20px;color:#fff;font-weight:700;line-height:1.25;margin:3px 0 2px}
+  .header .tag{font-size:12px;color:var(--blue-soft)}
+
+  .body{padding:22px 20px 24px}
+  section{margin-bottom:28px}
+  h2{font-family:Georgia,serif;font-size:16px;color:var(--blue);margin-bottom:10px}
+
+  .goal-num{font-family:Georgia,serif;font-size:34px;color:var(--blue);text-align:center;font-weight:700}
+  .goal-sub{text-align:center;font-size:13px;color:var(--ink-soft);margin:2px 0 12px}
+  .bar{height:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .bar>div{height:100%;background:var(--green);border-radius:8px;transition:width .8s ease}
+
+  .verse{background:var(--paper);border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:16px 18px}
+  .verse p{font-family:Georgia,serif;font-style:italic;font-size:15px;margin-bottom:8px}
+  .verse .ref{font-size:12px;color:var(--green);font-weight:600;font-style:normal}
+
+  .legend{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ink-faint)}
+  .legend i{width:13px;height:13px;border-radius:3px;display:inline-block}
+  .tbl-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;min-width:620px;font-size:12px}
+  th{background:var(--blue);color:#fff;font-weight:600;padding:7px 3px;text-align:center;font-size:11px;position:sticky;top:0}
+  th:first-child,td:first-child{text-align:left;padding-left:10px;position:sticky;left:0;z-index:2;min-width:130px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  th:first-child{z-index:3}
+  td:first-child{background:var(--card);font-weight:600}
+  tr:nth-child(even) td:first-child{background:#f6f9fc}
+  td{padding:5px 3px;text-align:center;border-bottom:1px solid var(--line)}
+  tr:nth-child(even) td{background:#f6f9fc}
+  td.tot{font-weight:700}
+  tr.hidden{display:none}
+  .search{width:100%;margin-top:10px;padding:9px 12px;font-size:13px;border:1px solid var(--line);border-radius:8px;font-family:inherit}
+  .search:focus{outline:2px solid var(--green-soft)}
+
+  .mstone{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:10px;padding:11px 14px;margin-bottom:7px;font-size:13px}
+  .mstone .dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-weight:700}
+  .mstone.done .dot{background:var(--green);color:#fff}
+  .mstone.progress{border:1px solid var(--blue-soft)}
+  .mstone.progress .dot{background:var(--blue);color:#fff}
+  .mstone.upcoming .dot{background:var(--line);color:var(--ink-faint)}
+  .mstone .meta{color:var(--ink-soft);font-size:12px}
+
+  .help-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+  .help{background:var(--paper);border-radius:10px;padding:13px 14px}
+  .help .ic{font-size:20px;line-height:1}
+  .help h3{font-size:13px;color:var(--ink);margin:6px 0 3px;font-family:inherit}
+  .help p{font-size:12px;color:var(--ink-soft)}
+
+  .footer{border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--ink-faint)}
+  .stale{display:none;background:#fff6e0;border:1px solid #eeddab;color:#7a5b12;font-size:12px;padding:9px 13px;border-radius:8px;margin-bottom:16px}
+  @media (prefers-reduced-motion: reduce){.bar>div{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+  <div class="header">
+    <img src="logo.png" alt="RCCG logo">
+    <div>
+      <div class="church">The Redeemed Christian Church of God</div>
+      <h1>RCCG Royal Connection · Barcelona, Spain</h1>
+      <div class="tag">Project Nehemiah — giving progress dashboard</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="stale" id="stale">Showing sample data — live feed not connected yet.</div>
+
+    <section>
+      <div class="goal-num" id="pct">—</div>
+      <div class="goal-sub" id="goalSub">Loading…</div>
+      <div class="bar"><div id="barFill" style="width:0%"></div></div>
+    </section>
+
+    <section>
+      <div class="verse">
+        <p id="verseText">…</p>
+        <div class="ref" id="verseRef"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="tbl-head">
+        <h2 style="margin:0">Individual giving · EUR · <span id="yearLbl">2026</span></h2>
+        <div class="legend">Less
+          <i style="background:rgba(0,146,64,.13)"></i><i style="background:rgba(0,146,64,.30)"></i>
+          <i style="background:rgba(0,146,64,.52)"></i><i style="background:rgba(0,146,64,.72)"></i>
+        More</div>
+      </div>
+      <div class="tbl-scroll">
+        <table id="tbl">
+          <thead><tr><th>Alias</th><th>J</th><th>F</th><th>M</th><th>A</th><th>M</th><th>J</th><th>J</th><th>A</th><th>S</th><th>O</th><th>N</th><th>D</th><th>Total</th><th>%</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <input class="search" id="search" type="text" placeholder="Find your alias" aria-label="Find your alias">
+      <p style="font-size:11px;color:var(--ink-faint);margin-top:8px">% = share of your annual estimate given so far. Monthly and lump-sum patterns are both faithful giving.</p>
+    </section>
+
+    <section>
+      <h2>Project milestones</h2>
+      <div id="milestones"></div>
+    </section>
+
+    <section>
+      <h2>Beyond giving — how you can help</h2>
+      <div class="help-grid" id="helpGrid"></div>
+    </section>
+
+    <div class="footer">
+      <span>Aliases protect giver privacy — ask the financial secretary for yours.</span>
+      <span>RCCG Royal Connection · Barcelona · Project Nehemiah <span id="yearLbl2">2026</span></span>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — the only part you edit.
+   In Google Sheets: File > Share > Publish to web >
+   pick ONLY the "Calculations" tab, format CSV, publish, copy link here.
+   Repeat for "Content". Leave empty ("") to show sample data.
+   ============================================================ */
+const CALC_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQlIq5T_caF6v366AQzESKS2CM96s8SsAwP4mb8GrRvxf0s1J0tpYQvcLyyumP8GuFguVqCHFHbPP6c/pub?gid=1797373119&single=true&output=csv";
+const CONTENT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQlIq5T_caF6v366AQzESKS2CM96s8SsAwP4mb8GrRvxf0s1J0tpYQvcLyyumP8GuFguVqCHFHbPP6c/pub?gid=882153037&single=true&output=csv";
+
+const ICONS = {users:"👥", tool:"🛠️", truck:"🚚", heart:"💚"};
+const eur = n => "€" + Number(n).toLocaleString("en-IE");
+
+/* ---------- sample data (used until feeds are connected) ---------- */
+const SAMPLE = {
+  year: 2026, goal: 12000, total: 5160,
+  rows: [
+    {alias:"Cheerful giver 04", m:[20,20,15,20,20,25,10,0,0,0,0,0], est:240},
+    {alias:"Faithful steward 07", m:[15,0,20,15,0,20,25,0,0,0,0,0], est:240},
+    {alias:"Willing heart 11", m:[20,20,20,20,20,20,40,0,0,0,0,0], est:240},
+    {alias:"Kingdom builder 02", m:[10,10,0,10,10,10,10,0,0,0,0,0], est:150},
+    {alias:"Grateful giver 15", m:[20,25,20,0,25,20,20,0,0,0,0,0], est:200},
+    {alias:"Cheerful giver 21", m:[60,0,0,60,0,0,60,0,0,0,0,0], est:240},
+    {alias:"Willing heart 03", m:[10,10,10,10,10,10,10,0,0,0,0,0], est:150}
+  ],
+  verse:"Each one must give as he has decided in his heart, not reluctantly or under compulsion, for God loves a cheerful giver.",
+  ref:"2 Corinthians 9:7",
+  milestones:[
+    {t:"Land survey and documentation", s:"done", d:"March 2026"},
+    {t:"Architectural drawings approved", s:"done", d:"May 2026"},
+    {t:"Foundation work", s:"in progress", d:"August 2026"},
+    {t:"Block work to lintel level", s:"upcoming", d:"Q4 2026"}
+  ],
+  help:[
+    {t:"Volunteer workday", d:"Site clearing, Saturday 8 August. Contact Bro. David.", i:"users"},
+    {t:"Skills needed", d:"Quantity surveyor and electrician to review plans pro bono.", i:"tool"},
+    {t:"Materials in kind", d:"Cement, blocks, or transport for the August phase.", i:"truck"},
+    {t:"Prayer partners", d:"Join the weekly prayer focus every Wednesday.", i:"heart"}
+  ]
+};
+
+/* ---------- tiny CSV parser (handles quoted fields) ---------- */
+function parseCSV(text){
+  const rows=[]; let row=[], cur="", q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c=='"'){ if(text[i+1]=='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else if(c=='"') q=true;
+    else if(c==','){ row.push(cur); cur=""; }
+    else if(c=='\n'||c=='\r'){ if(cur!==""||row.length){row.push(cur);rows.push(row);row=[];cur="";} if(c=='\r'&&text[i+1]=='\n')i++; }
+    else cur+=c;
+  }
+  if(cur!==""||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+const num = v => { const n=parseFloat(String(v).replace(/[€,\s%]/g,"")); return isNaN(n)?0:n; };
+
+/* ---------- parse Calculations CSV ---------- */
+function parseCalc(rows){
+  const out={year:2026, goal:0, total:0, rows:[]};
+  let hdr=-1;
+  rows.forEach((r,i)=>{
+    const a=(r[0]||"").trim();
+    if(a==="Year:") out.year = num(r[1])||out.year;
+    if(a==="Alias") hdr=i;
+    if(a==="Project goal") out.goal = num(r[1]);
+    if(a==="PROJECT TOTAL") out.total = num(r[13]);
+  });
+  if(hdr>=0){
+    for(let i=hdr+1;i<rows.length;i++){
+      const r=rows[i]; const alias=(r[0]||"").trim();
+      if(!alias || alias==="PROJECT TOTAL") { if(alias==="PROJECT TOTAL") break; continue; }
+      out.rows.push({alias, m:r.slice(1,13).map(num), est:num(r[14])});
+    }
+  }
+  return out;
+}
+
+/* ---------- parse Content CSV ---------- */
+function parseContent(rows){
+  const out={verse:"",ref:"",milestones:[],help:[]};
+  let mode="";
+  rows.forEach(r=>{
+    const a=(r[0]||"").trim();
+    if(a.startsWith("SCRIPTURE")) {mode="v";return;}
+    if(a.startsWith("MILESTONES")) {mode="m";return;}
+    if(a.startsWith("BEYOND")) {mode="h";return;}
+    if(a==="Verse text"||a==="Milestone"||a==="Title") return;
+    if(!a) return;
+    if(mode==="v" && !out.verse){out.verse=a; out.ref=(r[1]||"").trim();}
+    else if(mode==="m") out.milestones.push({t:a, s:(r[1]||"").trim().toLowerCase(), d:(r[2]||"").trim()});
+    else if(mode==="h") out.help.push({t:a, d:(r[1]||"").trim(), i:(r[2]||"").trim().toLowerCase()});
+  });
+  return out;
+}
+
+/* ---------- render ---------- */
+function render(d){
+  const pct = d.goal ? Math.round(d.total/d.goal*100) : 0;
+  document.getElementById("pct").textContent = pct + "% funded";
+  document.getElementById("goalSub").textContent =
+    eur(d.total) + " raised of " + eur(d.goal) + " goal · " + d.rows.length + " contributing members";
+  document.getElementById("barFill").style.width = Math.min(pct,100) + "%";
+  document.getElementById("yearLbl").textContent = d.year;
+  document.getElementById("yearLbl2").textContent = d.year;
+  document.getElementById("verseText").textContent = d.verse;
+  document.getElementById("verseRef").textContent = d.ref ? "— " + d.ref : "";
+
+  const maxCell = Math.max(1, ...d.rows.flatMap(r=>r.m));
+  const shade = v => {
+    if(!v) return "";
+    const t = v/maxCell;
+    const a = t<.3?.13 : t<.55?.30 : t<.8?.52 : .72;
+    return `background:rgba(0,146,64,${a})`;
+  };
+  const tb=document.getElementById("tbody"); tb.innerHTML="";
+  d.rows.forEach(r=>{
+    const total=r.m.reduce((s,v)=>s+v,0);
+    const p=r.est?Math.round(total/r.est*100):0;
+    const tds=r.m.map(v=>`<td style="${shade(v)}">${v||""}</td>`).join("");
+    tb.insertAdjacentHTML("beforeend",
+      `<tr><td>${r.alias}</td>${tds}<td class="tot">${total}</td><td class="tot">${p}%</td></tr>`);
+  });
+
+  const ms=document.getElementById("milestones"); ms.innerHTML="";
+  d.milestones.forEach(m=>{
+    const cls = m.s==="done"?"done" : m.s.includes("progress")?"progress":"upcoming";
+    const sym = cls==="done"?"✓" : cls==="progress"?"◔":"○";
+    ms.insertAdjacentHTML("beforeend",
+      `<div class="mstone ${cls}"><span class="dot">${sym}</span><span>${m.t} <span class="meta">· ${m.s}${m.d?", "+m.d:""}</span></span></div>`);
+  });
+
+  const hg=document.getElementById("helpGrid"); hg.innerHTML="";
+  d.help.forEach(h=>{
+    hg.insertAdjacentHTML("beforeend",
+      `<div class="help"><div class="ic">${ICONS[h.i]||"⭐"}</div><h3>${h.t}</h3><p>${h.d}</p></div>`);
+  });
+}
+
+document.getElementById("search").addEventListener("input", e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#tbody tr").forEach(tr=>{
+    tr.classList.toggle("hidden", q && !tr.cells[0].textContent.toLowerCase().includes(q));
+  });
+});
+
+/* ---------- boot ---------- */
+async function boot(){
+  if(!CALC_CSV_URL){
+    document.getElementById("stale").style.display="block";
+    render(SAMPLE); return;
+  }
+  try{
+    const [calcTxt, contTxt] = await Promise.all([
+      fetch(CALC_CSV_URL).then(r=>r.text()),
+      CONTENT_CSV_URL ? fetch(CONTENT_CSV_URL).then(r=>r.text()) : Promise.resolve("")
+    ]);
+    const d = parseCalc(parseCSV(calcTxt));
+    const c = contTxt ? parseContent(parseCSV(contTxt)) : SAMPLE;
+    render({...d, verse:c.verse||SAMPLE.verse, ref:c.ref||SAMPLE.ref,
+            milestones:c.milestones.length?c.milestones:SAMPLE.milestones,
+            help:c.help.length?c.help:SAMPLE.help});
+  }catch(err){
+    document.getElementById("stale").style.display="block";
+    document.getElementById("stale").textContent="Couldn't reach the live feed — showing sample data. Check the published-sheet links.";
+    render(SAMPLE);
+  }
+}
+boot();
+</script>
+</body>
+</html>
